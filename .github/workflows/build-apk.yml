@@ -25,19 +25,15 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.33
 
-      - name: Fix buildozer.spec build_tools
+      - name: Pre-install Android SDK build-tools 34.0.0
         run: |
-          python3 -c '
-          with open("buildozer.spec", "r", encoding="utf-8", errors="ignore") as f:
-              lines = [l.rstrip("\r\n") for l in f if not l.strip().startswith(("android.build_tools", "android.sdk_build_tools"))]
-          out = []
-          for l in lines:
-              out.append(l)
-              if l.strip() == "[app]":
-                  out.append("android.build_tools = 34.0.0")
-          with open("buildozer.spec", "w", encoding="utf-8", newline="\n") as f:
-              f.write("\n".join(out) + "\n")
-          '
+          mkdir -p ~/.buildozer/android/platform/android-sdk/cmdline-tools
+          wget -q https://google.com -O cmdtools.zip
+          unzip -q cmdtools.zip -d ~/.buildozer/android/platform/android-sdk/cmdline-tools
+          mv ~/.buildozer/android/platform/android-sdk/cmdline-tools/cmdline-tools ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest
+          rm cmdtools.zip
+          yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses
+          ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-33" "build-tools;34.0.0"
 
       - name: Build with Buildozer
         run: |
